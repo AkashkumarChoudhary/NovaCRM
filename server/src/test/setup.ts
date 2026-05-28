@@ -10,7 +10,7 @@ beforeAll(() => {
   // Apply migrations to the test DB once.
   execSync('npx prisma migrate deploy', {
     stdio: 'inherit',
-    env: { ...process.env, DATABASE_URL: process.env.DATABASE_URL },
+    env: { ...process.env },
   });
 });
 

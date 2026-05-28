@@ -246,15 +246,8 @@ ALTER TABLE "ActivityLog" ADD CONSTRAINT "ActivityLog_userId_fkey" FOREIGN KEY (
 -- AddForeignKey
 ALTER TABLE "Comment" ADD CONSTRAINT "Comment_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
--- Full-text search column for Contact (firstName, lastName, email + company name).
--- Company name can't be referenced in a STORED generated column (cross-table),
--- so we generate from the contact's own fields and keep it fresh with a trigger
--- that also folds in the related company name.
-ALTER TABLE "Contact"
-  ADD COLUMN IF NOT EXISTS "searchVector" tsvector;
-
 CREATE OR REPLACE FUNCTION contact_search_vector(p_first text, p_last text, p_email text, p_company_id uuid)
-RETURNS tsvector LANGUAGE sql STABLE AS $$
+RETURNS tsvector LANGUAGE sql VOLATILE AS $$
   SELECT
     setweight(to_tsvector('simple', coalesce(p_first, '')), 'A') ||
     setweight(to_tsvector('simple', coalesce(p_last, '')), 'A') ||
