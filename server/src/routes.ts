@@ -7,6 +7,7 @@ import { dealRoutes } from './modules/deals/deals.routes';
 import { taskRoutes } from './modules/tasks/tasks.routes';
 import { commentRoutes } from './modules/comments/comments.routes';
 import { activityRoutes } from './modules/activity/activity.routes';
+import { reportRoutes } from './modules/reports/reports.routes';
 
 export const apiRouter = Router();
 apiRouter.use('/auth', authRoutes);
@@ -17,3 +18,4 @@ apiRouter.use('/deals', dealRoutes);
 apiRouter.use('/tasks', taskRoutes);
 apiRouter.use('/comments', commentRoutes);
 apiRouter.use('/activity', activityRoutes);
+apiRouter.use('/reports', reportRoutes);
