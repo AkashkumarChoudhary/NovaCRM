@@ -1,12 +1,10 @@
 import { prisma } from '../../config/prisma';
 import { hashPassword, verifyPassword } from '../../lib/password';
-import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../../lib/tokens';
+import { signAccessToken, signRefreshToken, verifyRefreshToken, refreshTtlSeconds } from '../../lib/tokens';
 import { tokenStore } from '../../lib/tokenStore';
 import { ApiError } from '../../lib/ApiError';
 import type { RegisterInput } from './auth.schemas';
 import type { User } from '@prisma/client';
-
-const REFRESH_TTL_SECONDS = 7 * 24 * 60 * 60;
 
 function publicUser(u: User) {
   const { passwordHash, ...rest } = u;
@@ -16,7 +14,7 @@ function publicUser(u: User) {
 async function issueTokens(user: Pick<User, 'id' | 'role'>) {
   const accessToken = signAccessToken({ sub: user.id, role: user.role });
   const { token: refreshToken, jti } = signRefreshToken({ sub: user.id, role: user.role });
-  await tokenStore.add(jti, REFRESH_TTL_SECONDS);
+  await tokenStore.add(jti, refreshTtlSeconds);
   return { accessToken, refreshToken };
 }
 

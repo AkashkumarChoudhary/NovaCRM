@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { signAccessToken, signRefreshToken, verifyAccessToken, verifyRefreshToken } from './tokens';
+import { signAccessToken, signRefreshToken, verifyAccessToken, verifyRefreshToken, durationToSeconds } from './tokens';
 
 describe('tokens', () => {
   const payload = { sub: 'user-1', role: 'ADMIN' as const };
@@ -18,5 +18,13 @@ describe('tokens', () => {
   it('access secret cannot verify a refresh token', () => {
     const { token } = signRefreshToken(payload);
     expect(() => verifyAccessToken(token)).toThrow();
+  });
+
+  it('durationToSeconds parses JWT-style duration strings', () => {
+    expect(durationToSeconds('15m')).toBe(900);
+    expect(durationToSeconds('7d')).toBe(604800);
+    expect(durationToSeconds('3600s')).toBe(3600);
+    expect(durationToSeconds('2h')).toBe(7200);
+    expect(durationToSeconds('3600')).toBe(3600);
   });
 });

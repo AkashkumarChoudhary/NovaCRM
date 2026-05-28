@@ -44,4 +44,52 @@ describe('auth routes', () => {
     const res = await request(app).get('/api/v1/auth/me');
     expect(res.status).toBe(401);
   });
+
+  it('POST /refresh rotates token and rejects reuse', async () => {
+    await makeUser({ email: 'refresh@test.dev', password: 'Passw0rd!' });
+    const loginRes = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email: 'refresh@test.dev', password: 'Passw0rd!' });
+    expect(loginRes.status).toBe(200);
+
+    // Extract the refreshToken cookie from set-cookie header
+    const cookies = loginRes.headers['set-cookie'] as unknown as string[];
+    const refreshCookie = cookies.find((c: string) => c.startsWith('refreshToken='))!;
+
+    // First /refresh call — should succeed and return a new accessToken
+    const refreshRes = await request(app)
+      .post('/api/v1/auth/refresh')
+      .set('Cookie', refreshCookie);
+    expect(refreshRes.status).toBe(200);
+    expect(refreshRes.body.accessToken).toBeTruthy();
+
+    // Second /refresh call with the SAME original cookie — must be rejected (rotation)
+    const replayRes = await request(app)
+      .post('/api/v1/auth/refresh')
+      .set('Cookie', refreshCookie);
+    expect(replayRes.status).toBe(401);
+  });
+
+  it('POST /logout revokes refresh token so subsequent /refresh returns 401', async () => {
+    await makeUser({ email: 'logout@test.dev', password: 'Passw0rd!' });
+    const loginRes = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email: 'logout@test.dev', password: 'Passw0rd!' });
+    expect(loginRes.status).toBe(200);
+
+    const cookies = loginRes.headers['set-cookie'] as unknown as string[];
+    const refreshCookie = cookies.find((c: string) => c.startsWith('refreshToken='))!;
+
+    // Logout
+    const logoutRes = await request(app)
+      .post('/api/v1/auth/logout')
+      .set('Cookie', refreshCookie);
+    expect(logoutRes.status).toBe(204);
+
+    // Refresh after logout must be rejected
+    const refreshRes = await request(app)
+      .post('/api/v1/auth/refresh')
+      .set('Cookie', refreshCookie);
+    expect(refreshRes.status).toBe(401);
+  });
 });

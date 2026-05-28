@@ -24,3 +24,19 @@ export function verifyAccessToken(token: string): AccessClaims {
 export function verifyRefreshToken(token: string): RefreshClaims {
   return jwt.verify(token, env.JWT_REFRESH_SECRET) as RefreshClaims;
 }
+
+/** Convert a JWT-style duration string ("15m","7d","3600s","2h") to seconds. */
+export function durationToSeconds(value: string): number {
+  const m = /^(\d+)\s*([smhd])$/.exec(value.trim());
+  if (!m) {
+    const n = Number(value);
+    if (Number.isFinite(n)) return n; // bare number = seconds
+    throw new Error(`Invalid duration: ${value}`);
+  }
+  const n = Number(m[1]);
+  const unit = m[2];
+  const mult = unit === 's' ? 1 : unit === 'm' ? 60 : unit === 'h' ? 3600 : 86400;
+  return n * mult;
+}
+
+export const refreshTtlSeconds = durationToSeconds(env.REFRESH_TOKEN_TTL);

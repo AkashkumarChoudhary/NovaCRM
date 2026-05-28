@@ -1,5 +1,6 @@
 import type { Role } from '@prisma/client';
 import { prisma } from '../config/prisma';
+import { ApiError } from './ApiError';
 
 export interface AuthUser { id: string; role: Role }
 
@@ -17,7 +18,6 @@ export async function assertCanAccessOwned(user: AuthUser, ownerId: string): Pro
   const scope = await ownerScopeWhere(user);
   if (!scope.ownerId) return; // ADMIN
   if (!scope.ownerId.in.includes(ownerId)) {
-    const { ApiError } = await import('./ApiError');
     throw ApiError.forbidden('You do not have access to this record');
   }
 }
