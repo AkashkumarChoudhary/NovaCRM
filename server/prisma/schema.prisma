@@ -1,0 +1,209 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  SALES_REP
+}
+
+enum ContactStatus {
+  LEAD
+  ACTIVE
+  INACTIVE
+  CUSTOMER
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String
+  fullName     String
+  avatarUrl    String?
+  role         Role     @default(SALES_REP)
+  isActive     Boolean  @default(true)
+  managerId    String?  @db.Uuid
+  manager      User?    @relation("TeamManager", fields: [managerId], references: [id], onDelete: SetNull)
+  reports      User[]   @relation("TeamManager")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  companies     Company[]
+  contacts      Contact[]
+  deals         Deal[]
+  tasksAssigned Task[]        @relation("TaskAssignee")
+  tasksCreated  Task[]        @relation("TaskCreator")
+  activityLogs  ActivityLog[]
+  comments      Comment[]
+
+  @@index([role])
+  @@index([managerId])
+}
+
+model Company {
+  id           String    @id @default(uuid()) @db.Uuid
+  name         String
+  website      String?
+  industry     String?
+  size         String?
+  address      Json      @default("{}")
+  ownerId      String    @db.Uuid
+  owner        User      @relation(fields: [ownerId], references: [id])
+  customFields Json      @default("{}")
+  deletedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  contacts Contact[]
+  deals    Deal[]
+
+  @@index([ownerId])
+  @@index([name])
+}
+
+model Contact {
+  id           String        @id @default(uuid()) @db.Uuid
+  firstName    String
+  lastName     String
+  email        String?
+  phone        String?
+  jobTitle     String?
+  companyId    String?       @db.Uuid
+  company      Company?      @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  ownerId      String        @db.Uuid
+  owner        User          @relation(fields: [ownerId], references: [id])
+  leadSource   String?
+  status       ContactStatus @default(LEAD)
+  customFields Json          @default("{}")
+  notes        String?
+  deletedAt    DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  deals Deal[]
+  tasks Task[] @relation("ContactTasks")
+
+  // `searchVector` is added as a generated tsvector column + GIN index in a
+  // raw-SQL migration (Task 1.4). Prisma sees it as Unsupported so it never
+  // tries to write it.
+  searchVector Unsupported("tsvector")?
+
+  @@index([ownerId])
+  @@index([companyId])
+  @@index([status])
+}
+
+model PipelineStage {
+  id         String   @id @default(uuid()) @db.Uuid
+  name       String
+  orderIndex Int
+  color      String?
+  createdAt  DateTime @default(now())
+
+  deals Deal[]
+
+  @@index([orderIndex])
+}
+
+model Deal {
+  id              String        @id @default(uuid()) @db.Uuid
+  title           String
+  value           Decimal       @default(0) @db.Decimal(14, 2)
+  currency        String        @default("USD")
+  pipelineStageId String        @db.Uuid
+  pipelineStage   PipelineStage @relation(fields: [pipelineStageId], references: [id])
+  contactId       String?       @db.Uuid
+  contact         Contact?      @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  companyId       String?       @db.Uuid
+  company         Company?      @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  ownerId         String        @db.Uuid
+  owner           User          @relation(fields: [ownerId], references: [id])
+  expectedCloseDate DateTime?
+  probability     Int           @default(0)
+  customFields    Json          @default("{}")
+  deletedAt       DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  tasks Task[] @relation("DealTasks")
+
+  @@index([pipelineStageId])
+  @@index([ownerId])
+  @@index([companyId])
+}
+
+model Task {
+  id               String       @id @default(uuid()) @db.Uuid
+  title            String
+  description      String?
+  dueDate          DateTime?
+  priority         TaskPriority @default(MEDIUM)
+  status           TaskStatus   @default(PENDING)
+  assignedToId     String       @db.Uuid
+  assignedTo       User         @relation("TaskAssignee", fields: [assignedToId], references: [id])
+  relatedContactId String?      @db.Uuid
+  relatedContact   Contact?     @relation("ContactTasks", fields: [relatedContactId], references: [id], onDelete: SetNull)
+  relatedDealId    String?      @db.Uuid
+  relatedDeal      Deal?        @relation("DealTasks", fields: [relatedDealId], references: [id], onDelete: SetNull)
+  createdById      String       @db.Uuid
+  createdBy        User         @relation("TaskCreator", fields: [createdById], references: [id])
+  completedAt      DateTime?
+  deletedAt        DateTime?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@index([assignedToId])
+  @@index([status])
+  @@index([dueDate])
+}
+
+model ActivityLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  user       User     @relation(fields: [userId], references: [id])
+  entityType String
+  entityId   String   @db.Uuid
+  action     String
+  changes    Json     @default("{}")
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model Comment {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  user       User     @relation(fields: [userId], references: [id])
+  entityType String
+  entityId   String   @db.Uuid
+  body       String
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+}
+
+model Setting {
+  key       String   @id
+  value     Json     @default("{}")
+  updatedAt DateTime @updatedAt
+}
