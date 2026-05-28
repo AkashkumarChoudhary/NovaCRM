@@ -6,6 +6,7 @@ import { stageRoutes } from './modules/stages/stages.routes';
 import { dealRoutes } from './modules/deals/deals.routes';
 import { taskRoutes } from './modules/tasks/tasks.routes';
 import { commentRoutes } from './modules/comments/comments.routes';
+import { activityRoutes } from './modules/activity/activity.routes';
 
 export const apiRouter = Router();
 apiRouter.use('/auth', authRoutes);
@@ -15,3 +16,4 @@ apiRouter.use('/pipeline-stages', stageRoutes);
 apiRouter.use('/deals', dealRoutes);
 apiRouter.use('/tasks', taskRoutes);
 apiRouter.use('/comments', commentRoutes);
+apiRouter.use('/activity', activityRoutes);
