@@ -12,7 +12,7 @@ describe('auth routes', () => {
     const res = await request(app).post('/api/v1/auth/login').send({ email: 'login@test.dev', password: 'Passw0rd!' });
     expect(res.status).toBe(200);
     expect(res.body.accessToken).toBeTruthy();
-    expect(res.headers['set-cookie'].join(';')).toMatch(/refreshToken/);
+    expect((res.headers['set-cookie'] as unknown as string[]).join(';')).toMatch(/refreshToken/);
   });
 
   it('POST /login rejects bad credentials with 401', async () => {
