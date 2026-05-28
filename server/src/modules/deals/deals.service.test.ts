@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { makeUser, makeStage } from '../../test/factories';
 import { dealService } from './deals.service';
 import { prisma } from '../../config/prisma';
+import { ApiError } from '../../lib/ApiError';
 
 describe('dealService', () => {
   it('creates a deal and logs activity', async () => {
@@ -32,5 +33,25 @@ describe('dealService', () => {
     await dealService.create({ id: admin.id, role: 'ADMIN' }, { title: 'd2', value: 1, pipelineStageId: s2.id });
     const res = await dealService.list({ id: admin.id, role: 'ADMIN' }, { pipelineStageId: s1.id, page: 1, pageSize: 20 });
     expect(res.meta.total).toBe(1);
+  });
+
+  it('SALES_REP cannot getById another rep\'s deal', async () => {
+    const repA = await makeUser({ role: 'SALES_REP' });
+    const repB = await makeUser({ role: 'SALES_REP' });
+    const stage = await makeStage('Lead', 0);
+    const deal = await dealService.create({ id: repA.id, role: 'SALES_REP' }, { title: 'Secret', value: 1, pipelineStageId: stage.id });
+    await expect(
+      dealService.getById({ id: repB.id, role: 'SALES_REP' }, deal.id),
+    ).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it('SALES_REP cannot list by another rep\'s ownerId', async () => {
+    const repA = await makeUser({ role: 'SALES_REP' });
+    const repB = await makeUser({ role: 'SALES_REP' });
+    const stage = await makeStage('Lead', 0);
+    await dealService.create({ id: repA.id, role: 'SALES_REP' }, { title: 'Secret', value: 1, pipelineStageId: stage.id });
+    await expect(
+      dealService.list({ id: repB.id, role: 'SALES_REP' }, { pipelineStageId: stage.id, ownerId: repA.id, page: 1, pageSize: 20 }),
+    ).rejects.toBeInstanceOf(ApiError);
   });
 });

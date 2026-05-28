@@ -39,7 +39,14 @@ export const dealService = {
     const scope = await ownerScopeWhere(user);
     const where: Prisma.DealWhereInput = { ...NOT_DELETED, ...scope };
     if (query.pipelineStageId) where.pipelineStageId = query.pipelineStageId;
-    if (query.ownerId) where.ownerId = query.ownerId;
+    if (query.ownerId) {
+      // ADMIN has scope.ownerId === undefined and may filter by any owner.
+      // Non-admins may only filter within their own scope.
+      if (scope.ownerId && !scope.ownerId.in.includes(query.ownerId)) {
+        throw ApiError.forbidden('You cannot filter by that owner');
+      }
+      where.ownerId = query.ownerId;
+    }
     if (query.companyId) where.companyId = query.companyId;
     if (query.contactId) where.contactId = query.contactId;
     const [total, data] = await Promise.all([

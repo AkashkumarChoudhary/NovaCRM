@@ -10,6 +10,8 @@ export const stageService = {
     return this.list();
   },
   async remove(id: string) {
+    const stage = await prisma.pipelineStage.findUnique({ where: { id } });
+    if (!stage) throw ApiError.notFound('Stage not found');
     const deals = await prisma.deal.count({ where: { pipelineStageId: id, deletedAt: null } });
     if (deals > 0) throw ApiError.conflict('Cannot delete a stage that still has deals');
     await prisma.pipelineStage.delete({ where: { id } });

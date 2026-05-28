@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { makeUser } from '../../test/factories';
 import { companyService } from './companies.service';
+import { ApiError } from '../../lib/ApiError';
 
 describe('companyService', () => {
   it('creates and gets a company with contacts included', async () => {
@@ -17,5 +18,23 @@ describe('companyService', () => {
     await companyService.create({ id: other.id, role: 'SALES_REP' }, { name: 'Theirs' });
     const res = await companyService.list({ id: rep.id, role: 'SALES_REP' }, { page: 1, pageSize: 20 });
     expect(res.meta.total).toBe(1);
+  });
+
+  it('SALES_REP cannot getById another rep\'s company', async () => {
+    const repA = await makeUser({ role: 'SALES_REP' });
+    const repB = await makeUser({ role: 'SALES_REP' });
+    const co = await companyService.create({ id: repA.id, role: 'SALES_REP' }, { name: 'OwnedByA' });
+    await expect(
+      companyService.getById({ id: repB.id, role: 'SALES_REP' }, co.id),
+    ).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it('SALES_REP cannot update another rep\'s company', async () => {
+    const repA = await makeUser({ role: 'SALES_REP' });
+    const repB = await makeUser({ role: 'SALES_REP' });
+    const co = await companyService.create({ id: repA.id, role: 'SALES_REP' }, { name: 'OwnedByA2' });
+    await expect(
+      companyService.update({ id: repB.id, role: 'SALES_REP' }, co.id, { name: 'hijacked' }),
+    ).rejects.toBeInstanceOf(ApiError);
   });
 });

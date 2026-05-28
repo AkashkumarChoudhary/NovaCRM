@@ -26,7 +26,14 @@ export const companyService = {
     const scope = await ownerScopeWhere(user);
     const where: Prisma.CompanyWhereInput = { ...NOT_DELETED, ...scope };
     if (query.q) where.name = { contains: query.q, mode: 'insensitive' };
-    if (query.ownerId) where.ownerId = query.ownerId;
+    if (query.ownerId) {
+      // ADMIN has scope.ownerId === undefined and may filter by any owner.
+      // Non-admins may only filter within their own scope.
+      if (scope.ownerId && !scope.ownerId.in.includes(query.ownerId)) {
+        throw ApiError.forbidden('You cannot filter by that owner');
+      }
+      where.ownerId = query.ownerId;
+    }
     const [total, data] = await Promise.all([
       prisma.company.count({ where }),
       prisma.company.findMany({
@@ -45,8 +52,8 @@ export const companyService = {
       where: { id, ...NOT_DELETED },
       include: {
         owner: { select: { id: true, fullName: true } },
-        contacts: { where: { deletedAt: null }, orderBy: { createdAt: 'desc' } },
-        deals: { where: { deletedAt: null }, include: { pipelineStage: true } },
+        contacts: { where: { deletedAt: null }, orderBy: { createdAt: 'desc' }, take: 100 },
+        deals: { where: { deletedAt: null }, include: { pipelineStage: true }, orderBy: { createdAt: 'desc' }, take: 100 },
       },
     });
     if (!company) throw ApiError.notFound('Company not found');

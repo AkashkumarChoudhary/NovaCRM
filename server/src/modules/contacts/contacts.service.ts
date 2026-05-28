@@ -33,7 +33,14 @@ export const contactService = {
     const scope = await ownerScopeWhere(user);
     const where: Prisma.ContactWhereInput = { ...NOT_DELETED, ...scope };
     if (query.status) where.status = query.status;
-    if (query.ownerId) where.ownerId = query.ownerId; // intersect-friendly: explicit filter
+    if (query.ownerId) {
+      // ADMIN has scope.ownerId === undefined and may filter by any owner.
+      // Non-admins may only filter within their own scope.
+      if (scope.ownerId && !scope.ownerId.in.includes(query.ownerId)) {
+        throw ApiError.forbidden('You cannot filter by that owner');
+      }
+      where.ownerId = query.ownerId;
+    }
 
     // Full-text search via raw query returning ids, then hydrate (keeps ordering by rank).
     let idFilter: string[] | undefined;
