@@ -3,6 +3,7 @@ import { prisma } from '../../config/prisma';
 import { ApiError } from '../../lib/ApiError';
 import { ownerScopeWhere, AuthUser } from '../../lib/scope';
 import { activityService } from '../activity/activity.service';
+import { emitTaskAssigned } from '../../realtime/events';
 import type { CreateTaskInput, UpdateTaskInput, ListTasksQuery } from './tasks.schemas';
 
 const NOT_DELETED = { deletedAt: null };
@@ -20,6 +21,7 @@ export const taskService = {
       include: taskInclude,
     });
     await activityService.log({ userId: user.id, entityType: 'task', entityId: task.id, action: 'created', changes: { title: task.title, assignedToId: task.assignedToId } });
+    if (task.assignedToId) emitTaskAssigned(task.assignedToId, task);
     return task;
   },
 
@@ -65,6 +67,7 @@ export const taskService = {
     const updated = await prisma.task.update({ where: { id }, data, include: taskInclude });
     const action = input.assignedToId && input.assignedToId !== existing.assignedToId ? 'assigned' : 'updated';
     await activityService.log({ userId: user.id, entityType: 'task', entityId: id, action, changes: input as Prisma.InputJsonValue });
+    if (action === 'assigned' && updated.assignedToId) emitTaskAssigned(updated.assignedToId, updated);
     return updated;
   },
 

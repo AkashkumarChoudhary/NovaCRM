@@ -3,6 +3,7 @@ import { prisma } from '../../config/prisma';
 import { ApiError } from '../../lib/ApiError';
 import { ownerScopeWhere, assertCanAccessOwned, AuthUser } from '../../lib/scope';
 import { activityService } from '../activity/activity.service';
+import { emitDealUpdated } from '../../realtime/events';
 import type { CreateDealInput, UpdateDealInput, ListDealsQuery } from './deals.schemas';
 
 const NOT_DELETED = { deletedAt: null };
@@ -32,6 +33,7 @@ export const dealService = {
       include: dealInclude,
     });
     await activityService.log({ userId: user.id, entityType: 'deal', entityId: deal.id, action: 'created', changes: { title: deal.title } });
+    emitDealUpdated(deal);
     return deal;
   },
 
@@ -79,6 +81,7 @@ export const dealService = {
     if (input.ownerId && user.role !== 'SALES_REP') data.owner = { connect: { id: input.ownerId } };
     const updated = await prisma.deal.update({ where: { id }, data, include: dealInclude });
     await activityService.log({ userId: user.id, entityType: 'deal', entityId: id, action: 'updated', changes: input as Prisma.InputJsonValue });
+    emitDealUpdated(updated);
     return updated;
   },
 
@@ -88,6 +91,7 @@ export const dealService = {
     await assertCanAccessOwned(user, existing.ownerId);
     const updated = await prisma.deal.update({ where: { id }, data: { pipelineStageId }, include: dealInclude });
     await activityService.log({ userId: user.id, entityType: 'deal', entityId: id, action: 'stage_changed', changes: { from: existing.pipelineStageId, to: pipelineStageId } });
+    emitDealUpdated(updated);
     return updated;
   },
 
