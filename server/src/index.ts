@@ -1,10 +1,14 @@
 import { createServer } from 'node:http';
 import { createApp } from './app';
 import { env } from './config/env';
+import { initIO } from './realtime/io';
+import { registerSocketHandlers } from './realtime/handlers';
 
 const app = createApp();
 const httpServer = createServer(app);
-// Socket.IO is attached here in Phase 2 (Plan 02).
+const io = initIO(httpServer);
+registerSocketHandlers(io);
+
 httpServer.listen(env.PORT, () => {
-  console.log(`NovaCRM API listening on http://localhost:${env.PORT}`);
+  console.log(`NovaCRM API + Socket.IO on http://localhost:${env.PORT}`);
 });
