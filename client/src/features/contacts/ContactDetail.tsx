@@ -7,16 +7,19 @@ import { ActivityFeed } from '@/components/ActivityFeed';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { useToastStore } from '@/store/toastStore';
 
 export function ContactDetail() {
   const { id = '' } = useParams();
-  const { data, isLoading } = useContact(id);
+  const { data, isLoading, isError } = useContact(id);
   const update = useUpdateContact(id);
   const push = useToastStore((s) => s.push);
   const [editing, setEditing] = useState(false);
 
-  if (isLoading || !data) return <Spinner />;
+  if (isLoading) return <Spinner />;
+  if (isError) return <ErrorState />;
+  if (!data) return <Spinner />;
 
   return (
     <div className="grid grid-cols-3 gap-6">
@@ -27,7 +30,7 @@ export function ContactDetail() {
             <Button variant="secondary" size="sm" onClick={() => setEditing((e) => !e)}>{editing ? 'Cancel' : 'Edit'}</Button>
           </div>
           {editing ? (
-            <ContactForm initial={data} submitting={update.isPending} onSubmit={async (input) => {
+            <ContactForm key={data.id} initial={data} submitting={update.isPending} onSubmit={async (input) => {
               await update.mutateAsync(input); push('Contact updated', 'success'); setEditing(false);
             }} />
           ) : (

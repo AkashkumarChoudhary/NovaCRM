@@ -10,7 +10,7 @@ export interface User {
 
 export interface Company {
   id: string; name: string; website?: string | null; industry?: string | null; size?: string | null;
-  address: Record<string, unknown>; ownerId: string; customFields: Record<string, unknown>;
+  address: Record<string, unknown>; ownerId: string; owner?: Pick<User, 'id' | 'fullName'>; customFields: Record<string, unknown>;
   createdAt: string; updatedAt: string; _count?: { contacts: number; deals: number };
 }
 

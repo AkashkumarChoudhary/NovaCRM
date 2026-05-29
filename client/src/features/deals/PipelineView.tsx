@@ -1,17 +1,18 @@
 import { useState } from 'react';
 import { DragDropContext, Droppable, DropResult } from '@hello-pangea/dnd';
 import { useStages } from '@/features/stages/hooks';
-import { useDeals, useMoveStage, useCreateDeal } from './hooks';
+import { useDeals, useMoveStage, useCreateDeal, BOARD_DEAL_FILTERS } from './hooks';
 import { DealCard } from './DealCard';
 import { DealForm } from './DealForm';
 import { DealDetail } from './DealDetail';
 import { Drawer } from '@/components/ui/Drawer';
 import { Spinner } from '@/components/ui/Spinner';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { useToastStore } from '@/store/toastStore';
 
 export function PipelineView() {
-  const { data: stages, isLoading: stagesLoading } = useStages();
-  const { data: deals, isLoading: dealsLoading } = useDeals({}); // full board
+  const { data: stages, isLoading: stagesLoading, isError: stagesError } = useStages();
+  const { data: deals, isLoading: dealsLoading, isError: dealsError } = useDeals(BOARD_DEAL_FILTERS); // full board
   const move = useMoveStage();
   const create = useCreateDeal();
   const push = useToastStore((s) => s.push);
@@ -19,6 +20,7 @@ export function PipelineView() {
   const [openDeal, setOpenDeal] = useState<string | null>(null);
 
   if (stagesLoading || dealsLoading) return <Spinner />;
+  if (stagesError || dealsError) return <ErrorState />;
 
   const onDragEnd = (result: DropResult) => {
     const { destination, draggableId } = result;

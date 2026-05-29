@@ -6,17 +6,20 @@ import { ActivityFeed } from '@/components/ActivityFeed';
 import { CommentThread } from '@/components/CommentThread';
 import { Button } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { Table, THead, TR, TH, TD } from '@/components/ui/Table';
 import { useToastStore } from '@/store/toastStore';
 
 export function CompanyDetail() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
-  const { data, isLoading } = useCompany(id);
+  const { data, isLoading, isError } = useCompany(id);
   const update = useUpdateCompany(id);
   const push = useToastStore((s) => s.push);
   const [editing, setEditing] = useState(false);
-  if (isLoading || !data) return <Spinner />;
+  if (isLoading) return <Spinner />;
+  if (isError) return <ErrorState />;
+  if (!data) return <Spinner />;
   return (
     <div className="grid grid-cols-3 gap-6">
       <div className="col-span-2 space-y-6">
@@ -26,7 +29,7 @@ export function CompanyDetail() {
             <Button variant="secondary" size="sm" onClick={() => setEditing((e) => !e)}>{editing ? 'Cancel' : 'Edit'}</Button>
           </div>
           {editing ? (
-            <CompanyForm initial={data} submitting={update.isPending} onSubmit={async (input) => {
+            <CompanyForm key={data.id} initial={data} submitting={update.isPending} onSubmit={async (input) => {
               await update.mutateAsync(input); push('Company updated', 'success'); setEditing(false);
             }} />
           ) : (

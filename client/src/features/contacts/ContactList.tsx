@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Drawer } from '@/components/ui/Drawer';
 import { Spinner } from '@/components/ui/Spinner';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { ContactForm } from './ContactForm';
 import { useToastStore } from '@/store/toastStore';
 import type { ContactStatus } from '@/types';
@@ -24,7 +25,7 @@ export function ContactList() {
   const debouncedQ = useDebouncedValue(q, 300);
   const push = useToastStore((s) => s.push);
 
-  const { data, isLoading } = useContacts({ q: debouncedQ || undefined, status: status || undefined, page, pageSize: 20 });
+  const { data, isLoading, isError } = useContacts({ q: debouncedQ || undefined, status: status || undefined, page, pageSize: 20 });
   const create = useCreateContact();
 
   const totalPages = data ? Math.max(1, Math.ceil(data.meta.total / data.meta.pageSize)) : 1;
@@ -38,15 +39,17 @@ export function ContactList() {
 
       <div className="flex gap-3">
         <input value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Search name, email, company…"
+          aria-label="Search contacts"
           className="w-72 rounded-md border border-slate-300 px-3 py-2 text-sm" />
         <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}
+          aria-label="Filter by status"
           className="rounded-md border border-slate-300 px-3 py-2 text-sm">
           <option value="">All statuses</option>
           {['LEAD', 'ACTIVE', 'INACTIVE', 'CUSTOMER'].map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
       </div>
 
-      {isLoading ? <Spinner /> : (
+      {isLoading ? <Spinner /> : isError ? <ErrorState /> : (
         <>
           <Table>
             <THead><TR><TH>Name</TH><TH>Email</TH><TH>Company</TH><TH>Status</TH><TH>Owner</TH></TR></THead>

@@ -6,6 +6,7 @@ import { Table, THead, TR, TH, TD } from '@/components/ui/Table';
 import { Button } from '@/components/ui/Button';
 import { Drawer } from '@/components/ui/Drawer';
 import { Spinner } from '@/components/ui/Spinner';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { CompanyForm } from './CompanyForm';
 import { useToastStore } from '@/store/toastStore';
 
@@ -16,7 +17,7 @@ export function CompanyList() {
   const [drawer, setDrawer] = useState(false);
   const debouncedQ = useDebouncedValue(q, 300);
   const push = useToastStore((s) => s.push);
-  const { data, isLoading } = useCompanies({ q: debouncedQ || undefined, page, pageSize: 20 });
+  const { data, isLoading, isError } = useCompanies({ q: debouncedQ || undefined, page, pageSize: 20 });
   const create = useCreateCompany();
   const totalPages = data ? Math.max(1, Math.ceil(data.meta.total / data.meta.pageSize)) : 1;
 
@@ -27,8 +28,9 @@ export function CompanyList() {
         <Button onClick={() => setDrawer(true)}>+ New company</Button>
       </div>
       <input value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Search companies…"
+        aria-label="Search companies"
         className="w-72 rounded-md border border-slate-300 px-3 py-2 text-sm" />
-      {isLoading ? <Spinner /> : (
+      {isLoading ? <Spinner /> : isError ? <ErrorState /> : (
         <>
           <Table>
             <THead><TR><TH>Name</TH><TH>Industry</TH><TH>Contacts</TH><TH>Deals</TH><TH>Owner</TH></TR></THead>
@@ -37,7 +39,7 @@ export function CompanyList() {
                 <TR key={c.id} onClick={() => navigate(`/companies/${c.id}`)}>
                   <TD>{c.name}</TD><TD>{c.industry ?? '—'}</TD>
                   <TD>{c._count?.contacts ?? 0}</TD><TD>{c._count?.deals ?? 0}</TD>
-                  <TD>{(c as any).owner?.fullName ?? '—'}</TD>
+                  <TD>{c.owner?.fullName ?? '—'}</TD>
                 </TR>
               ))}
               {data?.data.length === 0 && <TR><TD>No companies.</TD></TR>}

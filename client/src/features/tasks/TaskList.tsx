@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Drawer } from '@/components/ui/Drawer';
 import { Spinner } from '@/components/ui/Spinner';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { TaskForm } from './TaskForm';
 import { TaskCalendar } from './TaskCalendar';
 import { useToastStore } from '@/store/toastStore';
@@ -20,7 +21,7 @@ export function TaskList() {
   const [drawer, setDrawer] = useState(false);
   const [view, setView] = useState<'list' | 'calendar'>('list');
   const push = useToastStore((s) => s.push);
-  const { data, isLoading } = useTasks({ mine, status: status || undefined, page: 1, pageSize: 50 });
+  const { data, isLoading, isError } = useTasks({ mine, status: status || undefined, page: 1, pageSize: 50 });
   const create = useCreateTask();
   const update = useUpdateTask();
 
@@ -32,14 +33,14 @@ export function TaskList() {
       </div>
       <div className="flex gap-3 text-sm">
         <label className="flex items-center gap-2"><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} /> My tasks</label>
-        <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-md border border-slate-300 px-3 py-1.5">
+        <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter by status" className="rounded-md border border-slate-300 px-3 py-1.5">
           <option value="">All statuses</option>
           {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
         <Button size="sm" variant={view === 'list' ? 'primary' : 'secondary'} onClick={() => setView('list')}>List</Button>
         <Button size="sm" variant={view === 'calendar' ? 'primary' : 'secondary'} onClick={() => setView('calendar')}>Calendar</Button>
       </div>
-      {view === 'calendar' ? <TaskCalendar /> : isLoading ? <Spinner /> : (
+      {view === 'calendar' ? <TaskCalendar /> : isLoading ? <Spinner /> : isError ? <ErrorState /> : (
         <Table>
           <THead><TR><TH>Title</TH><TH>Priority</TH><TH>Due</TH><TH>Assignee</TH><TH>Status</TH></TR></THead>
           <tbody>

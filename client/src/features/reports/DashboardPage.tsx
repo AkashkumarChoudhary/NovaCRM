@@ -3,6 +3,7 @@ import { StageBarChart } from './charts/StageBarChart';
 import { ActivityLineChart } from './charts/ActivityLineChart';
 import { FunnelChart } from './charts/FunnelChart';
 import { Spinner } from '@/components/ui/Spinner';
+import { ErrorState } from '@/components/ui/ErrorState';
 
 function Card({ label, value }: { label: string; value: string }) {
   return (
@@ -14,9 +15,11 @@ function Card({ label, value }: { label: string; value: string }) {
 }
 
 export function DashboardPage() {
-  const { data: summary, isLoading } = useSalesSummary();
+  const { data: summary, isLoading, isError } = useSalesSummary();
   const { data: activity } = useActivityReport(30);
-  if (isLoading || !summary) return <Spinner />;
+  if (isLoading) return <Spinner />;
+  if (isError) return <ErrorState />;
+  if (!summary) return <Spinner />;
   const fmt = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 0 });
 
   return (
