@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
+import { CustomFieldsInputs } from '@/components/CustomFieldsInputs';
 import type { ContactInput } from './api';
 import type { Contact } from '@/types';
 
@@ -33,8 +35,10 @@ export function ContactForm({ initial, onSubmit, submitting }: {
     },
   });
 
+  const [custom, setCustom] = useState<Record<string, unknown>>((initial?.customFields as Record<string, unknown>) ?? {});
+
   const submit = handleSubmit((data) =>
-    onSubmit({ ...data, email: data.email || undefined } as ContactInput),
+    onSubmit({ ...data, email: data.email || undefined, customFields: custom } as ContactInput),
   );
 
   return (
@@ -61,6 +65,7 @@ export function ContactForm({ initial, onSubmit, submitting }: {
         <label className="text-sm font-medium text-slate-700">Notes</label>
         <textarea className="rounded-md border border-slate-300 px-3 py-2 text-sm" rows={3} {...register('notes')} />
       </div>
+      <CustomFieldsInputs entity="contact" values={custom} onChange={setCustom} />
       <Button type="submit" loading={submitting}>Save contact</Button>
     </form>
   );
