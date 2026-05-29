@@ -9,6 +9,7 @@ import { DashboardPage } from '@/features/reports/DashboardPage';
 import { ContactList } from '@/features/contacts/ContactList';
 import { ContactDetail } from '@/features/contacts/ContactDetail';
 import { CompanyList } from '@/features/companies/CompanyList';
+import { CompanyDetail } from '@/features/companies/CompanyDetail';
 import { PipelineView } from '@/features/deals/PipelineView';
 import { TaskList } from '@/features/tasks/TaskList';
 import { AdminPage } from '@/features/admin/AdminPage';
@@ -26,6 +27,7 @@ export function App() {
           <Route path="contacts" element={<ContactList />} />
           <Route path="contacts/:id" element={<ContactDetail />} />
           <Route path="companies" element={<CompanyList />} />
+          <Route path="companies/:id" element={<CompanyDetail />} />
           <Route path="deals" element={<PipelineView />} />
           <Route path="tasks" element={<TaskList />} />
           <Route path="reports" element={<DashboardPage />} />
