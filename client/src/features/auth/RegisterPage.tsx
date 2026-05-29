@@ -32,8 +32,8 @@ export function RegisterPage() {
       <Input id="email" label="Email" type="email" {...form.register('email')} error={form.formState.errors.email?.message} />
       <Input id="password" label="Temp password" type="password" {...form.register('password')} error={form.formState.errors.password?.message} />
       <div className="flex flex-col gap-1">
-        <label className="text-sm font-medium text-slate-700">Role</label>
-        <select className="rounded-md border border-slate-300 px-3 py-2 text-sm" {...form.register('role')}>
+        <label htmlFor="role" className="text-sm font-medium text-slate-700">Role</label>
+        <select id="role" className="rounded-md border border-slate-300 px-3 py-2 text-sm" {...form.register('role')}>
           <option value="SALES_REP">Sales Rep</option>
           <option value="MANAGER">Manager</option>
           <option value="ADMIN">Admin</option>
