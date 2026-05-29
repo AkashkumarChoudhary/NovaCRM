@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Drawer } from '@/components/ui/Drawer';
 import { Spinner } from '@/components/ui/Spinner';
 import { TaskForm } from './TaskForm';
+import { TaskCalendar } from './TaskCalendar';
 import { useToastStore } from '@/store/toastStore';
 import type { TaskPriority, TaskStatus } from '@/types';
 
@@ -17,6 +18,7 @@ export function TaskList() {
   const [mine, setMine] = useState(true);
   const [status, setStatus] = useState('');
   const [drawer, setDrawer] = useState(false);
+  const [view, setView] = useState<'list' | 'calendar'>('list');
   const push = useToastStore((s) => s.push);
   const { data, isLoading } = useTasks({ mine, status: status || undefined, page: 1, pageSize: 50 });
   const create = useCreateTask();
@@ -34,8 +36,10 @@ export function TaskList() {
           <option value="">All statuses</option>
           {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
+        <Button size="sm" variant={view === 'list' ? 'primary' : 'secondary'} onClick={() => setView('list')}>List</Button>
+        <Button size="sm" variant={view === 'calendar' ? 'primary' : 'secondary'} onClick={() => setView('calendar')}>Calendar</Button>
       </div>
-      {isLoading ? <Spinner /> : (
+      {view === 'calendar' ? <TaskCalendar /> : isLoading ? <Spinner /> : (
         <Table>
           <THead><TR><TH>Title</TH><TH>Priority</TH><TH>Due</TH><TH>Assignee</TH><TH>Status</TH></TR></THead>
           <tbody>
