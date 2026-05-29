@@ -9,6 +9,7 @@ import { commentRoutes } from './modules/comments/comments.routes';
 import { activityRoutes } from './modules/activity/activity.routes';
 import { reportRoutes } from './modules/reports/reports.routes';
 import { userRoutes } from './modules/users/users.routes';
+import { settingsRoutes } from './modules/settings/settings.routes';
 
 export const apiRouter = Router();
 apiRouter.use('/auth', authRoutes);
@@ -21,3 +22,4 @@ apiRouter.use('/comments', commentRoutes);
 apiRouter.use('/activity', activityRoutes);
 apiRouter.use('/reports', reportRoutes);
 apiRouter.use('/users', userRoutes);
+apiRouter.use('/settings', settingsRoutes);
