@@ -8,7 +8,7 @@ export function useUsers(q?: string) {
 export function useUpdateUser() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: Partial<User> }) => adminApi.updateUser(id, input as any),
+    mutationFn: ({ id, input }: { id: string; input: Partial<Pick<User, 'role' | 'isActive' | 'fullName' | 'managerId'>> }) => adminApi.updateUser(id, input),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['users'] }),
   });
 }

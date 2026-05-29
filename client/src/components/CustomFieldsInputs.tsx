@@ -28,7 +28,7 @@ export function CustomFieldsInputs({ entity, values, onChange }: {
           ) : (
             <Input label={f.label} type={f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text'}
               value={String(values[f.key] ?? '')}
-              onChange={(e) => onChange({ ...values, [f.key]: f.type === 'number' ? Number(e.target.value) : e.target.value })} />
+              onChange={(e) => onChange({ ...values, [f.key]: f.type === 'number' ? (e.target.value === '' ? undefined : Number(e.target.value)) : e.target.value })} />
           )}
         </div>
       ))}

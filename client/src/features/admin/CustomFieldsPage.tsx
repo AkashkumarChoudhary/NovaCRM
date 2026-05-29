@@ -39,7 +39,7 @@ export function CustomFieldsPage() {
           </div>
           <div className="space-y-2">
             {config[e].map((f, i) => (
-              <div key={i} className="flex items-end gap-2">
+              <div key={i} className="flex flex-wrap items-end gap-2">
                 <Input label="Key" value={f.key} onChange={(ev) => updateField(e, i, { key: ev.target.value })} />
                 <Input label="Label" value={f.label} onChange={(ev) => updateField(e, i, { label: ev.target.value })} />
                 <div className="flex flex-col gap-1">
@@ -49,6 +49,10 @@ export function CustomFieldsPage() {
                     {['text', 'number', 'date', 'select'].map((t) => <option key={t} value={t}>{t}</option>)}
                   </select>
                 </div>
+                {f.type === 'select' && (
+                  <Input label="Options (comma-separated)" value={(f.options ?? []).join(', ')}
+                    onChange={(ev) => updateField(e, i, { options: ev.target.value.split(',').map((s) => s.trim()).filter(Boolean) })} />
+                )}
                 <Button size="sm" variant="danger" onClick={() => removeField(e, i)}>✕</Button>
               </div>
             ))}

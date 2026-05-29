@@ -8,7 +8,8 @@ export const settingsService = {
   async getCustomFields(): Promise<CustomFieldsConfig> {
     const row = await prisma.setting.findUnique({ where: { key: KEY } });
     if (!row) return EMPTY;
-    return customFieldsConfig.parse(row.value);
+    const parsed = customFieldsConfig.safeParse(row.value);
+    return parsed.success ? parsed.data : EMPTY;
   },
   async setCustomFields(config: CustomFieldsConfig): Promise<CustomFieldsConfig> {
     const value = customFieldsConfig.parse(config);
