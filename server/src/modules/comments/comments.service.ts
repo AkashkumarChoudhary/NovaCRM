@@ -13,7 +13,7 @@ export const commentService = {
       data: { userId: user.id, entityType: input.entityType, entityId: input.entityId, body: input.body },
       include: { user: { select: { id: true, fullName: true, avatarUrl: true } } },
     });
-    emitCommentNew({ ...comment, entityType: comment.entityType, entityId: comment.entityId });
+    emitCommentNew(comment);
     return comment;
   },
   async listByEntity(user: AuthUser, entityType: EntityType, entityId: string) {

@@ -6,7 +6,7 @@ export function registerSocketHandlers(io: IOServer) {
   io.use(socketAuthMiddleware);
 
   io.on('connection', async (socket) => {
-    const user = socket.data.user as { id: string; role: string };
+    const user = socket.data.user;
     socket.join(`user:${user.id}`); // personal room for targeted events
     await presence.connect(user.id, socket.id);
     io.emit('user:online', { userId: user.id, online: true });

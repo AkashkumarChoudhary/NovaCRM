@@ -13,6 +13,8 @@ export function initIO(httpServer: HttpServer): IOServer {
       const Redis = require('ioredis');
       const pub = new Redis(env.REDIS_URL);
       const sub = pub.duplicate();
+      pub.on('error', (e: Error) => console.warn('[socket.io] redis pub error:', e.message));
+      sub.on('error', (e: Error) => console.warn('[socket.io] redis sub error:', e.message));
       io.adapter(createAdapter(pub, sub));
       console.log('[socket.io] Redis adapter enabled');
     } catch (e) {
