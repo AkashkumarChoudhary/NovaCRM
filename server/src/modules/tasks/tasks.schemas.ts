@@ -14,7 +14,7 @@ export const createTaskSchema = z.object({
 });
 export const updateTaskSchema = createTaskSchema.partial();
 export const listTasksQuery = z.object({
-  mine: z.coerce.boolean().optional(),
+  mine: z.enum(['true', 'false']).transform((v) => v === 'true').optional(),
   status: taskStatus.optional(),
   priority: taskPriority.optional(),
   assignedToId: z.string().uuid().optional(),

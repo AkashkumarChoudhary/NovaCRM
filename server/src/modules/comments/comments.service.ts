@@ -1,16 +1,20 @@
 import { prisma } from '../../config/prisma';
 import { ApiError } from '../../lib/ApiError';
-import { AuthUser } from '../../lib/scope';
+import { AuthUser, assertCanAccessEntity } from '../../lib/scope';
 import type { CreateCommentInput } from './comments.schemas';
 
+type EntityType = 'contact' | 'company' | 'deal' | 'task';
+
 export const commentService = {
-  create(userId: string, input: CreateCommentInput) {
+  async create(user: AuthUser, input: CreateCommentInput) {
+    await assertCanAccessEntity(user, input.entityType, input.entityId);
     return prisma.comment.create({
-      data: { userId, entityType: input.entityType, entityId: input.entityId, body: input.body },
+      data: { userId: user.id, entityType: input.entityType, entityId: input.entityId, body: input.body },
       include: { user: { select: { id: true, fullName: true, avatarUrl: true } } },
     });
   },
-  listByEntity(entityType: string, entityId: string) {
+  async listByEntity(user: AuthUser, entityType: EntityType, entityId: string) {
+    await assertCanAccessEntity(user, entityType, entityId);
     return prisma.comment.findMany({
       where: { entityType, entityId },
       orderBy: { createdAt: 'asc' },
