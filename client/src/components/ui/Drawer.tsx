@@ -1,0 +1,24 @@
+import { ReactNode, useEffect } from 'react';
+import { cn } from '@/lib/cn';
+
+interface DrawerProps { open: boolean; onClose: () => void; title?: string; children: ReactNode; width?: string; }
+
+export function Drawer({ open, onClose, title, children, width = 'max-w-xl' }: DrawerProps) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    if (open) document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+  return (
+    <div className={cn('fixed inset-0 z-50', open ? '' : 'pointer-events-none')}>
+      <div className={cn('absolute inset-0 bg-black/40 transition-opacity', open ? 'opacity-100' : 'opacity-0')} onClick={onClose} />
+      <aside className={cn('absolute right-0 top-0 h-full w-full bg-white shadow-xl transition-transform', width, open ? 'translate-x-0' : 'translate-x-full')}>
+        <div className="flex items-center justify-between border-b px-5 py-3">
+          <h2 className="text-lg font-semibold">{title}</h2>
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-700">✕</button>
+        </div>
+        <div className="h-[calc(100%-3.5rem)] overflow-y-auto p-5">{children}</div>
+      </aside>
+    </div>
+  );
+}
