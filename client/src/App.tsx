@@ -3,6 +3,7 @@ import { LoginPage } from '@/features/auth/LoginPage';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
 import { useBootstrapAuth } from '@/hooks/useAuth';
+import { useSocket } from '@/hooks/useSocket';
 import { Spinner } from '@/components/ui/Spinner';
 import { ToastViewport } from '@/components/ui/Toast';
 import { DashboardPage } from '@/features/reports/DashboardPage';
@@ -16,6 +17,7 @@ import { AdminPage } from '@/features/admin/AdminPage';
 
 export function App() {
   const ready = useBootstrapAuth();
+  useSocket();
   if (!ready) return <div className="flex min-h-screen items-center justify-center"><Spinner /></div>;
   return (
     <BrowserRouter>

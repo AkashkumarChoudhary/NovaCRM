@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { authApi } from './api';
 import { useAuthStore } from '@/store/authStore';
 import { queryClient } from '@/lib/queryClient';
+import { disconnectSocket } from '@/lib/socket';
 
 export function useLogin() {
   const setAuth = useAuthStore((s) => s.setAuth);
@@ -15,7 +16,7 @@ export function useLogout() {
   const clear = useAuthStore((s) => s.clear);
   return useMutation({
     mutationFn: () => authApi.logout(),
-    onSettled: () => { clear(); queryClient.clear(); },
+    onSettled: () => { clear(); queryClient.clear(); disconnectSocket(); },
   });
 }
 
