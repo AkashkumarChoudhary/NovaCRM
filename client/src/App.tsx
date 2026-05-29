@@ -7,6 +7,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { ToastViewport } from '@/components/ui/Toast';
 import { DashboardPage } from '@/features/reports/DashboardPage';
 import { ContactList } from '@/features/contacts/ContactList';
+import { ContactDetail } from '@/features/contacts/ContactDetail';
 import { CompanyList } from '@/features/companies/CompanyList';
 import { PipelineView } from '@/features/deals/PipelineView';
 import { TaskList } from '@/features/tasks/TaskList';
@@ -23,6 +24,7 @@ export function App() {
         <Route path="/" element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
           <Route index element={<DashboardPage />} />
           <Route path="contacts" element={<ContactList />} />
+          <Route path="contacts/:id" element={<ContactDetail />} />
           <Route path="companies" element={<CompanyList />} />
           <Route path="deals" element={<PipelineView />} />
           <Route path="tasks" element={<TaskList />} />
