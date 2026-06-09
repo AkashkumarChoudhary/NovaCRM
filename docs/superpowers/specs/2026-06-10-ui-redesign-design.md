@@ -33,7 +33,9 @@ dark mode is out of scope for this iteration but the token foundation should not
     `rounded-xl` for cards, `rounded-lg` for controls.
 - **`index.css`:** body background/text/antialiasing as today, plus a global
   `focus-visible` ring convention (every interactive element shows a visible brand-colored ring).
-- **New dependencies:** `lucide-react`, `@fontsource-variable/inter`. Nothing else.
+- **New dependencies:** `lucide-react`, `@fontsource-variable/inter`, `gsap`, `three`
+  (+ `@types/three`). `three` is used only on the auth pages and must be lazy-loaded
+  (dynamic `import()` in a code-split chunk) so the main app bundle stays lean.
 
 ## 2. UI primitives (`client/src/components/ui/`)
 
@@ -79,12 +81,18 @@ dark mode is out of scope for this iteration but the token foundation should not
 
 ## 4. Page-by-page
 
-- **Login / Register:** centered card with logo mark and improved spacing on a subtle
-  tinted background; consistent Input/Button styling; form-level error styling kept.
+- **Login / Register:** centered card with logo mark and improved spacing over an animated
+  **three.js background scene** (slow-drifting particle/geometry field in brand colors,
+  rendered behind the card at reduced opacity). The scene lives in a lazy-loaded
+  `AuthBackground` component: dynamic `import('three')` in a code-split chunk, canvas
+  pauses when the tab is hidden, and it renders a static gradient instead when
+  `prefers-reduced-motion` is set or WebGL is unavailable.
 - **Dashboard (`DashboardPage`):** PageHeader with description; KPI cards get a lucide icon
   in a tinted square + label + value; chart cards get proper headers; when there is no deal
   data, charts are replaced by an `EmptyState` with a "Create your first deal" CTA (links to
-  `/deals?new=1`); loading uses `Skeleton` cards.
+  `/deals?new=1`); loading uses `Skeleton` cards. **GSAP entrance animation:** staggered
+  fade/rise reveal of KPI and chart cards plus a count-up on KPI values, played once per
+  visit (skipped entirely under `prefers-reduced-motion`).
 - **Contacts / Companies / Tasks lists:** PageHeader with action button; icon search Input;
   `Select` for filters; `EmptyState` rendered inside the table body (icon + message +
   create CTA) — distinct copy for "no records at all" vs "no results match your filters";
@@ -105,12 +113,22 @@ dark mode is out of scope for this iteration but the token foundation should not
 - Query error → `ErrorState` with retry.
 - Empty data → `EmptyState` with a relevant CTA; pagination hidden.
 
+## 5b. Motion conventions
+
+- **CSS transitions (default):** all hovers, drawers, modals, toasts, kanban drag
+  affordances — 150–250ms, ease-out. No JS animation library on data screens.
+- **GSAP (accent):** dashboard entrance stagger + KPI count-up only.
+- **three.js (decoration):** auth-page background only, lazy-loaded.
+- **Accessibility:** every JS-driven animation checks `prefers-reduced-motion` and
+  degrades to a static render.
+
 ## 6. Testing & verification
 
 - Update existing component tests (`Button`, `Modal`) where markup changes.
 - New unit tests: `EmptyState`, `Pagination` (including the renders-nothing-on-one-page rule),
   `Select`, `Menu` (open/close, Escape, click-outside).
-- Gates: `tsc` clean, full client test suite green, production build succeeds.
+- Gates: `tsc` clean, full client test suite green, production build succeeds, and the
+  build output confirms `three` lands in a separate lazy chunk (not the main bundle).
 - Manual verification: run the app and screenshot Dashboard, Contacts, Deals, Tasks, Admin,
   and Login to compare against the original screenshots in `/image`.
 
@@ -120,3 +138,5 @@ dark mode is out of scope for this iteration but the token foundation should not
 - Backend/global search endpoint, notifications, command palette (Cmd+K).
 - New component library dependencies (Radix/shadcn) — explicitly rejected in favor of
   upgrading existing primitives.
+- GSAP/three.js beyond the accents above (no route transitions, no animated lists/kanban —
+  explicitly decided to keep data screens fast).
