@@ -23,14 +23,14 @@ export function TaskCalendar() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">{format(cursor, 'MMMM yyyy')}</h2>
+        <h2 className="text-lg font-semibold text-slate-900">{format(cursor, 'MMMM yyyy')}</h2>
         <div className="flex gap-2">
           <Button size="sm" variant="secondary" onClick={() => setCursor((c) => addMonths(c, -1))}>‹</Button>
           <Button size="sm" variant="secondary" onClick={() => setCursor(startOfMonth(new Date()))}>Today</Button>
           <Button size="sm" variant="secondary" onClick={() => setCursor((c) => addMonths(c, 1))}>›</Button>
         </div>
       </div>
-      <div className="grid grid-cols-7 gap-px overflow-hidden rounded-lg border bg-slate-200 text-sm">
+      <div className="grid grid-cols-7 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 text-sm shadow-card">
         {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
           <div key={d} className="bg-slate-50 px-2 py-1 text-xs font-medium text-slate-500">{d}</div>
         ))}
