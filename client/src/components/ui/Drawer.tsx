@@ -22,9 +22,9 @@ export function Drawer({ open, onClose, title, children, width = 'max-w-xl' }: D
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
         className={cn(
-          'absolute right-0 top-0 h-full w-full bg-white shadow-pop transition-transform duration-200 ease-out',
+          'absolute right-0 top-0 h-full w-full bg-white shadow-pop transition-[transform,visibility] duration-200 ease-out',
           width,
-          open ? 'translate-x-0' : 'translate-x-full',
+          open ? 'visible translate-x-0' : 'invisible translate-x-full',
         )}
       >
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
