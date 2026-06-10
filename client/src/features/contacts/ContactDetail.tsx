@@ -46,7 +46,7 @@ export function ContactDetail() {
               <div><dt className="text-slate-400">Email</dt><dd>{data.email ?? '—'}</dd></div>
               <div><dt className="text-slate-400">Phone</dt><dd>{data.phone ?? '—'}</dd></div>
               <div><dt className="text-slate-400">Company</dt><dd>{data.company?.name ?? '—'}</dd></div>
-              <div><dt className="text-slate-400">Status</dt><dd><Badge tone="blue">{data.status}</Badge></dd></div>
+              <div><dt className="text-slate-400">Status</dt><dd><Badge tone="indigo">{data.status}</Badge></dd></div>
               <div className="col-span-2"><dt className="text-slate-400">Notes</dt><dd>{data.notes ?? '—'}</dd></div>
             </dl>
           )}
