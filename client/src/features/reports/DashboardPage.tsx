@@ -34,12 +34,16 @@ export function DashboardPage() {
   const { data: summary, isLoading, isError, refetch } = useSalesSummary();
   const { data: activity } = useActivityReport(30);
   const rootRef = useRef<HTMLDivElement>(null);
+  const hasAnimated = useRef(false);
 
   useEffect(() => {
     if (!summary) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const ctx = gsap.context(() => {
-      gsap.from('[data-animate="card"]', { y: 16, opacity: 0, duration: 0.45, stagger: 0.06, ease: 'power2.out', clearProps: 'all' });
+      if (!hasAnimated.current) {
+        gsap.from('[data-animate="card"]', { y: 16, opacity: 0, duration: 0.45, stagger: 0.06, ease: 'power2.out', clearProps: 'all' });
+        hasAnimated.current = true;
+      }
       gsap.utils.toArray<HTMLElement>('[data-countup]').forEach((el) => {
         const target = Number(el.dataset.countup ?? '0');
         const prefix = el.dataset.prefix ?? '';
