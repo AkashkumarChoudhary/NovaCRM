@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus, Search, Users } from 'lucide-react';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
@@ -33,6 +33,14 @@ export function ContactList() {
   const debouncedQ = useDebouncedValue(q, 300);
   const push = useToastStore((s) => s.push);
   useOpenFromQuery('new', () => setDrawer(true));
+
+  const urlQ = searchParams.get('q');
+  useEffect(() => {
+    if (urlQ !== null) {
+      setQ(urlQ);
+      setPage(1);
+    }
+  }, [urlQ]);
 
   const { data, isLoading, isError, refetch } = useContacts({ q: debouncedQ || undefined, status: status || undefined, page, pageSize: 20 });
   const create = useCreateContact();
