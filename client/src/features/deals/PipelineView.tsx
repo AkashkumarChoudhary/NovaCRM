@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DragDropContext, Droppable, DropResult } from '@hello-pangea/dnd';
 import { Plus, Kanban } from 'lucide-react';
 import { useStages } from '@/features/stages/hooks';
@@ -24,7 +24,15 @@ export function PipelineView() {
   const push = useToastStore((s) => s.push);
   const [createFor, setCreateFor] = useState<string | null>(null);
   const [openDeal, setOpenDeal] = useState<string | null>(null);
-  useOpenFromQuery('new', () => setCreateFor(stages?.[0]?.id ?? null));
+  const [pendingCreate, setPendingCreate] = useState(false);
+  useOpenFromQuery('new', () => setPendingCreate(true));
+
+  useEffect(() => {
+    if (pendingCreate && stages && stages.length > 0) {
+      setCreateFor(stages[0].id);
+      setPendingCreate(false);
+    }
+  }, [pendingCreate, stages]);
 
   if (stagesLoading || dealsLoading) {
     return (
