@@ -63,6 +63,7 @@ export function AuthBackground() {
           geometry.dispose();
           material.dispose();
           renderer.dispose();
+          renderer.forceContextLoss();
         };
       } catch {
         if (!disposed) setFailed(true);
