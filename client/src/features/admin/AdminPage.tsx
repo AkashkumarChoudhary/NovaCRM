@@ -2,6 +2,7 @@ import { NavLink, Routes, Route, Navigate } from 'react-router-dom';
 import { UsersAdminPage } from './UsersAdminPage';
 import { CustomFieldsPage } from './CustomFieldsPage';
 import { RegisterPage } from '@/features/auth/RegisterPage';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { cn } from '@/lib/cn';
 
 const tabs = [
@@ -13,11 +14,14 @@ const tabs = [
 export function AdminPage() {
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Admin</h1>
-      <nav className="flex gap-2 border-b">
+      <PageHeader title="Admin" description="Manage users, roles and custom fields." />
+      <nav className="flex gap-1 border-b border-slate-200">
         {tabs.map((t) => (
           <NavLink key={t.to} to={t.to}
-            className={({ isActive }) => cn('px-3 py-2 text-sm font-medium', isActive ? 'border-b-2 border-brand-600 text-brand-700' : 'text-slate-500')}>
+            className={({ isActive }) => cn(
+              '-mb-px rounded-t-lg border-b-2 px-3.5 py-2 text-sm font-medium transition-colors',
+              isActive ? 'border-brand-600 text-brand-700' : 'border-transparent text-slate-500 hover:bg-slate-100 hover:text-slate-700',
+            )}>
             {t.label}
           </NavLink>
         ))}

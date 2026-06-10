@@ -1,8 +1,11 @@
 import { useState } from 'react';
+import { Search } from 'lucide-react';
 import { useUsers, useUpdateUser } from './hooks';
 import { Table, THead, TR, TH, TD } from '@/components/ui/Table';
 import { Badge } from '@/components/ui/Badge';
-import { Spinner } from '@/components/ui/Spinner';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
+import { TableSkeleton } from '@/components/ui/Skeleton';
 import type { Role } from '@/types';
 
 const ROLES: Role[] = ['ADMIN', 'MANAGER', 'SALES_REP'];
@@ -15,9 +18,11 @@ export function UsersAdminPage() {
   return (
     <div className="space-y-4">
       <h2 className="text-xl font-semibold">Users</h2>
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search users…"
-        className="w-64 rounded-md border border-slate-300 px-3 py-2 text-sm" />
-      {isLoading ? <Spinner /> : (
+      <div className="w-72">
+        <Input id="user-search" aria-label="Search users" icon={<Search />} value={q}
+          onChange={(e) => setQ(e.target.value)} placeholder="Search users…" />
+      </div>
+      {isLoading ? <TableSkeleton rows={3} /> : (
         <Table>
           <THead><TR><TH>Name</TH><TH>Email</TH><TH>Role</TH><TH>Status</TH></TR></THead>
           <tbody>
@@ -26,10 +31,12 @@ export function UsersAdminPage() {
                 <TD>{u.fullName}</TD>
                 <TD>{u.email}</TD>
                 <TD>
-                  <select value={u.role} onChange={(e) => update.mutate({ id: u.id, input: { role: e.target.value as Role } })}
-                    className="rounded border border-slate-300 px-2 py-1 text-xs">
-                    {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
-                  </select>
+                  <div className="w-36">
+                    <Select aria-label={`Role for ${u.fullName}`} value={u.role} className="h-8 text-xs"
+                      onChange={(e) => update.mutate({ id: u.id, input: { role: e.target.value as Role } })}>
+                      {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
+                    </Select>
+                  </div>
                 </TD>
                 <TD>
                   <button onClick={() => update.mutate({ id: u.id, input: { isActive: !u.isActive } })}>
