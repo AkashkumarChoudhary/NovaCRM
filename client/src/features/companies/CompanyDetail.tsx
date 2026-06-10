@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { useCompany, useUpdateCompany } from './hooks';
 import { CompanyForm } from './CompanyForm';
 import { ActivityFeed } from '@/components/ActivityFeed';
 import { CommentThread } from '@/components/CommentThread';
 import { Button } from '@/components/ui/Button';
-import { Spinner } from '@/components/ui/Spinner';
+import { CardSkeleton } from '@/components/ui/Skeleton';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { Table, THead, TR, TH, TD } from '@/components/ui/Table';
 import { useToastStore } from '@/store/toastStore';
@@ -17,15 +18,19 @@ export function CompanyDetail() {
   const update = useUpdateCompany(id);
   const push = useToastStore((s) => s.push);
   const [editing, setEditing] = useState(false);
-  if (isLoading) return <Spinner />;
+  if (isLoading) return <CardSkeleton />;
   if (isError) return <ErrorState />;
-  if (!data) return <Spinner />;
+  if (!data) return <CardSkeleton />;
   return (
-    <div className="grid grid-cols-3 gap-6">
-      <div className="col-span-2 space-y-6">
-        <div className="rounded-lg border bg-white p-5">
+    <div className="space-y-4">
+      <Link to="/companies" className="inline-flex items-center gap-1.5 text-sm text-slate-500 transition-colors hover:text-slate-900">
+        <ArrowLeft className="h-4 w-4" /> Companies
+      </Link>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="space-y-6 lg:col-span-2">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-card">
           <div className="mb-3 flex items-center justify-between">
-            <h1 className="text-xl font-semibold">{data.name}</h1>
+            <h1 className="text-xl font-semibold text-slate-900">{data.name}</h1>
             <Button variant="secondary" size="sm" onClick={() => setEditing((e) => !e)}>{editing ? 'Cancel' : 'Edit'}</Button>
           </div>
           {editing ? (
@@ -40,7 +45,7 @@ export function CompanyDetail() {
             </dl>
           )}
         </div>
-        <div className="rounded-lg border bg-white p-5">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-card">
           <h2 className="mb-3 font-semibold">Contacts</h2>
           <Table>
             <THead><TR><TH>Name</TH><TH>Email</TH><TH>Status</TH></TR></THead>
@@ -54,9 +59,10 @@ export function CompanyDetail() {
             </tbody>
           </Table>
         </div>
-        <div className="rounded-lg border bg-white p-5"><CommentThread entityType="company" entityId={id} /></div>
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-card"><CommentThread entityType="company" entityId={id} /></div>
       </div>
-      <div className="rounded-lg border bg-white p-5"><ActivityFeed entityType="company" entityId={id} /></div>
+      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-card"><ActivityFeed entityType="company" entityId={id} /></div>
+      </div>
     </div>
   );
 }

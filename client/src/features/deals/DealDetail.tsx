@@ -36,7 +36,7 @@ export function DealDetail({ id, onClose }: { id: string; onClose: () => void })
           </div>
 
           <div>
-            <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">Tasks</h3>
+            <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-400">Tasks</h3>
             <ul className="space-y-1 text-sm">
               {data.tasks.map((t) => <li key={t.id}>{t.title} — {t.status}</li>)}
               {data.tasks.length === 0 && <li className="text-slate-400">None</li>}
