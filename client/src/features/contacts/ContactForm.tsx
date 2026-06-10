@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
 import { CustomFieldsInputs } from '@/components/CustomFieldsInputs';
 import type { ContactInput } from './api';
@@ -53,17 +54,14 @@ export function ContactForm({ initial, onSubmit, submitting }: {
         <Input id="jobTitle" label="Job title" {...register('jobTitle')} />
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <div className="flex flex-col gap-1">
-          <label className="text-sm font-medium text-slate-700">Status</label>
-          <select className="rounded-md border border-slate-300 px-3 py-2 text-sm" {...register('status')}>
-            {['LEAD', 'ACTIVE', 'INACTIVE', 'CUSTOMER'].map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
-        </div>
+        <Select id="status" label="Status" {...register('status')}>
+          {['LEAD', 'ACTIVE', 'INACTIVE', 'CUSTOMER'].map((s) => <option key={s} value={s}>{s}</option>)}
+        </Select>
         <Input id="leadSource" label="Lead source" {...register('leadSource')} />
       </div>
       <div className="flex flex-col gap-1">
         <label className="text-sm font-medium text-slate-700">Notes</label>
-        <textarea className="rounded-md border border-slate-300 px-3 py-2 text-sm" rows={3} {...register('notes')} />
+        <textarea className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-slate-400 focus:border-brand-500" rows={3} {...register('notes')} />
       </div>
       <CustomFieldsInputs entity="contact" values={custom} onChange={setCustom} />
       <Button type="submit" loading={submitting}>Save contact</Button>

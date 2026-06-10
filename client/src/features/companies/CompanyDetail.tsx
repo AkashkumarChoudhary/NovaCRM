@@ -14,12 +14,12 @@ import { useToastStore } from '@/store/toastStore';
 export function CompanyDetail() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
-  const { data, isLoading, isError } = useCompany(id);
+  const { data, isLoading, isError, refetch } = useCompany(id);
   const update = useUpdateCompany(id);
   const push = useToastStore((s) => s.push);
   const [editing, setEditing] = useState(false);
   if (isLoading) return <CardSkeleton />;
-  if (isError) return <ErrorState />;
+  if (isError) return <ErrorState onRetry={() => refetch()} />;
   if (!data) return <CardSkeleton />;
   return (
     <div className="space-y-4">

@@ -13,13 +13,13 @@ import { useToastStore } from '@/store/toastStore';
 
 export function ContactDetail() {
   const { id = '' } = useParams();
-  const { data, isLoading, isError } = useContact(id);
+  const { data, isLoading, isError, refetch } = useContact(id);
   const update = useUpdateContact(id);
   const push = useToastStore((s) => s.push);
   const [editing, setEditing] = useState(false);
 
   if (isLoading) return <CardSkeleton />;
-  if (isError) return <ErrorState />;
+  if (isError) return <ErrorState onRetry={() => refetch()} />;
   if (!data) return <CardSkeleton />;
 
   return (

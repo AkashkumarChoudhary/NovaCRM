@@ -88,7 +88,7 @@ export function TaskList() {
               <tr>
                 <TD colSpan={5}>
                   <EmptyState icon={CheckSquare} title="No tasks"
-                    description={mine ? 'You have no tasks matching these filters.' : 'No tasks match these filters.'}
+                    description={status || !mine ? 'No tasks match these filters.' : 'Stay on top of follow-ups by creating your first task.'}
                     action={<Button icon={<Plus />} onClick={() => setDrawer(true)}>New task</Button>} />
                 </TD>
               </tr>

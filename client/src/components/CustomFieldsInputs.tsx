@@ -1,5 +1,6 @@
 import { useCustomFields } from '@/features/admin/hooks';
 import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
 
 type Entity = 'contact' | 'company' | 'deal';
 
@@ -17,14 +18,10 @@ export function CustomFieldsInputs({ entity, values, onChange }: {
       {defs.map((f) => (
         <div key={f.key}>
           {f.type === 'select' ? (
-            <div className="flex flex-col gap-1">
-              <label className="text-sm font-medium text-slate-700">{f.label}</label>
-              <select value={String(values[f.key] ?? '')} onChange={(e) => onChange({ ...values, [f.key]: e.target.value })}
-                className="rounded-md border border-slate-300 px-3 py-2 text-sm">
-                <option value="">—</option>
-                {(f.options ?? []).map((o) => <option key={o} value={o}>{o}</option>)}
-              </select>
-            </div>
+            <Select label={f.label} value={String(values[f.key] ?? '')} onChange={(e) => onChange({ ...values, [f.key]: e.target.value })}>
+              <option value="">—</option>
+              {(f.options ?? []).map((o) => <option key={o} value={o}>{o}</option>)}
+            </Select>
           ) : (
             <Input label={f.label} type={f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text'}
               value={String(values[f.key] ?? '')}

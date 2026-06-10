@@ -17,8 +17,8 @@ import { useToastStore } from '@/store/toastStore';
 import { cn } from '@/lib/cn';
 
 export function PipelineView() {
-  const { data: stages, isLoading: stagesLoading, isError: stagesError } = useStages();
-  const { data: deals, isLoading: dealsLoading, isError: dealsError, refetch } = useDeals(BOARD_DEAL_FILTERS);
+  const { data: stages, isLoading: stagesLoading, isError: stagesError, refetch: refetchStages } = useStages();
+  const { data: deals, isLoading: dealsLoading, isError: dealsError, refetch: refetchDeals } = useDeals(BOARD_DEAL_FILTERS);
   const move = useMoveStage();
   const create = useCreateDeal();
   const push = useToastStore((s) => s.push);
@@ -42,7 +42,7 @@ export function PipelineView() {
       </div>
     );
   }
-  if (stagesError || dealsError) return <ErrorState onRetry={() => refetch()} />;
+  if (stagesError || dealsError) return <ErrorState onRetry={() => { refetchStages(); refetchDeals(); }} />;
 
   const onDragEnd = (result: DropResult) => {
     const { destination, draggableId } = result;
