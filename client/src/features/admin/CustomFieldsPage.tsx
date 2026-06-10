@@ -54,7 +54,7 @@ export function CustomFieldsPage() {
                   <Input label="Options (comma-separated)" value={(f.options ?? []).join(', ')}
                     onChange={(ev) => updateField(e, i, { options: ev.target.value.split(',').map((s) => s.trim()).filter(Boolean) })} />
                 )}
-                <Button size="sm" variant="danger" aria-label="Remove field" icon={<Trash2 />} onClick={() => removeField(e, i)} />
+                <Button size="sm" variant="danger" aria-label={`Remove field ${f.label || f.key || i + 1}`} icon={<Trash2 />} onClick={() => removeField(e, i)} />
               </div>
             ))}
             {config[e].length === 0 && <p className="text-sm text-slate-400">No custom fields.</p>}
