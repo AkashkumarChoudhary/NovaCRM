@@ -1,12 +1,19 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Plus, Search, Users } from 'lucide-react';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useOpenFromQuery } from '@/hooks/useOpenFromQuery';
 import { useContacts, useCreateContact } from './hooks';
 import { Table, THead, TR, TH, TD } from '@/components/ui/Table';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Drawer } from '@/components/ui/Drawer';
-import { Spinner } from '@/components/ui/Spinner';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Pagination } from '@/components/ui/Pagination';
+import { TableSkeleton } from '@/components/ui/Skeleton';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { ContactForm } from './ContactForm';
 import { useToastStore } from '@/store/toastStore';
@@ -18,63 +25,72 @@ const statusTone: Record<ContactStatus, 'gray' | 'blue' | 'green' | 'amber'> = {
 
 export function ContactList() {
   const navigate = useNavigate();
-  const [q, setQ] = useState('');
+  const [searchParams] = useSearchParams();
+  const [q, setQ] = useState(searchParams.get('q') ?? '');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
   const [drawer, setDrawer] = useState(false);
   const debouncedQ = useDebouncedValue(q, 300);
   const push = useToastStore((s) => s.push);
+  useOpenFromQuery('new', () => setDrawer(true));
 
-  const { data, isLoading, isError } = useContacts({ q: debouncedQ || undefined, status: status || undefined, page, pageSize: 20 });
+  const { data, isLoading, isError, refetch } = useContacts({ q: debouncedQ || undefined, status: status || undefined, page, pageSize: 20 });
   const create = useCreateContact();
 
-  const totalPages = data ? Math.max(1, Math.ceil(data.meta.total / data.meta.pageSize)) : 1;
+  const filtering = Boolean(debouncedQ || status);
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Contacts</h1>
-        <Button onClick={() => setDrawer(true)}>+ New contact</Button>
+      <PageHeader
+        title="Contacts"
+        description="People you sell to, with their status and owner."
+        actions={<Button icon={<Plus />} onClick={() => setDrawer(true)}>New contact</Button>}
+      />
+
+      <div className="flex flex-wrap gap-3">
+        <div className="w-72">
+          <Input id="contact-search" aria-label="Search contacts" icon={<Search />} value={q}
+            onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Search name, email, company…" />
+        </div>
+        <div className="w-44">
+          <Select aria-label="Filter by status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+            <option value="">All statuses</option>
+            {['LEAD', 'ACTIVE', 'INACTIVE', 'CUSTOMER'].map((s) => <option key={s} value={s}>{s}</option>)}
+          </Select>
+        </div>
       </div>
 
-      <div className="flex gap-3">
-        <input value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Search name, email, company…"
-          aria-label="Search contacts"
-          className="w-72 rounded-md border border-slate-300 px-3 py-2 text-sm" />
-        <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}
-          aria-label="Filter by status"
-          className="rounded-md border border-slate-300 px-3 py-2 text-sm">
-          <option value="">All statuses</option>
-          {['LEAD', 'ACTIVE', 'INACTIVE', 'CUSTOMER'].map((s) => <option key={s} value={s}>{s}</option>)}
-        </select>
-      </div>
-
-      {isLoading ? <Spinner /> : isError ? <ErrorState /> : (
+      {isLoading ? <TableSkeleton /> : isError ? <ErrorState onRetry={() => refetch()} /> : (
         <>
           <Table>
             <THead><TR><TH>Name</TH><TH>Email</TH><TH>Company</TH><TH>Status</TH><TH>Owner</TH></TR></THead>
             <tbody>
               {data?.data.map((c) => (
                 <TR key={c.id} onClick={() => navigate(`/contacts/${c.id}`)}>
-                  <TD>{c.firstName} {c.lastName}</TD>
+                  <TD><span className="font-medium text-slate-900">{c.firstName} {c.lastName}</span></TD>
                   <TD>{c.email ?? '—'}</TD>
                   <TD>{c.company?.name ?? '—'}</TD>
                   <TD><Badge tone={statusTone[c.status]}>{c.status}</Badge></TD>
                   <TD>{c.owner?.fullName ?? '—'}</TD>
                 </TR>
               ))}
-              {data?.data.length === 0 && <TR><TD>No contacts found.</TD></TR>}
+              {data?.data.length === 0 && (
+                <tr>
+                  <TD colSpan={5}>
+                    {filtering ? (
+                      <EmptyState icon={Search} title="No matching contacts"
+                        description="Try a different search or clear the status filter." />
+                    ) : (
+                      <EmptyState icon={Users} title="No contacts yet"
+                        description="Contacts are the people you sell to. Create your first one to get started."
+                        action={<Button icon={<Plus />} onClick={() => setDrawer(true)}>New contact</Button>} />
+                    )}
+                  </TD>
+                </tr>
+              )}
             </tbody>
           </Table>
-
-          <div className="flex items-center justify-between text-sm">
-            <span>{data?.meta.total ?? 0} contacts</span>
-            <div className="flex items-center gap-2">
-              <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Prev</Button>
-              <span>Page {page} / {totalPages}</span>
-              <Button variant="secondary" size="sm" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>Next</Button>
-            </div>
-          </div>
+          {data && <Pagination page={page} pageSize={data.meta.pageSize} total={data.meta.total} onPageChange={setPage} label="contacts" />}
         </>
       )}
 
